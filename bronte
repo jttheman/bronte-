@@ -1,0 +1,124 @@
+const { useState } = React;
+
+function App() {
+  const [step, setStep] = useState(0);
+  const [formData, setFormData] = useState({
+    suitSize: "",
+    chest: "",
+    waist: "",
+    sleeve: "",
+    inseam: "",
+    name: "",
+    email: "",
+    phone: "",
+    shipping: "",
+    tailoring: "",
+    product: "",
+    search: ""
+  });
+  const [needsMeasurements, setNeedsMeasurements] = useState(false);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("Order submitted! Measurements and details will be sent to admin.");
+    console.log(formData);
+  };
+
+  const suitSizes = [
+    "36S","36R","36L","38S","38R","38L","40S","40R","40L","42S","42R","42L",
+    "44S","44R","44L","46S","46R","46L","48S","48R","48L","50S","50R","50L","52S","52R","52L"
+  ];
+
+  const suitColors = [
+    "Black","Navy","Charcoal","Gray","Light Gray","Blue","Royal Blue","Cobalt",
+    "Brown","Tan","Beige","Cream","White","Burgundy","Maroon","Olive","Green",
+    "Forest Green","Dark Green","Teal","Purple","Lavender","Pink","Red","Rust",
+    "Copper","Gold","Silver"
+  ];
+
+  const filteredColors = suitColors.filter(color =>
+    color.toLowerCase().includes(formData.search.toLowerCase())
+  );
+
+  return (
+    <div>
+      {step === 0 && (
+        <div className="text-center">
+          <h1>Bronte Menswear</h1>
+          <p>Tailored Suits, Ordered Online</p>
+          <p>Visit us at the Palisades Mall, 2nd floor right above BestBuy.</p>
+          <a href="https://www.google.com/maps/place/Palisades+Center/" target="_blank" rel="noopener noreferrer">
+            Get Directions on Google Maps
+          </a>
+          <br/><br/>
+          <button onClick={() => setStep(1)}>Shop Now</button>
+        </div>
+      )}
+
+      {step === 1 && (
+        <form>
+          <h2>Select Your Suit Size</h2>
+
+          <div>
+            <label>Suit Size</label>
+            <select name="suitSize" value={formData.suitSize} onChange={handleChange}>
+              <option value="">Choose a size</option>
+              {suitSizes.map(size => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </div>
+
+          <button type="button" onClick={() => setNeedsMeasurements(true)}>
+            I don't know my size
+          </button>
+
+          {needsMeasurements && (
+            <>
+              {['chest','waist','sleeve','inseam'].map(field => (
+                <div key={field}>
+                  <label>{field}</label>
+                  <input type="text" name={field} value={formData[field]} onChange={handleChange} placeholder={`Enter your ${field}`} />
+                  <small>Guide: How to measure {field}</small>
+                </div>
+              ))}
+            </>
+          )}
+
+          <button type="button" onClick={() => setStep(2)}>Next</button>
+        </form>
+      )}
+
+      {step === 2 && (
+        <form onSubmit={handleSubmit}>
+          <h2>Choose Suit Color</h2>
+
+          <input type="text" name="search" value={formData.search} onChange={handleChange} placeholder="Search for a color or type..." />
+          <select name="product" value={formData.product} onChange={handleChange}>
+            <option value="">Select a suit color</option>
+            {filteredColors.map(color => <option key={color} value={color}>{color}</option>)}
+          </select>
+
+          {['name','email','phone','shipping'].map(field => (
+            <div key={field}>
+              <label>{field}</label>
+              <input type="text" name={field} value={formData[field]} onChange={handleChange} />
+            </div>
+          ))}
+
+          <div>
+            <label>Tailoring Notes</label>
+            <textarea name="tailoring" value={formData.tailoring} onChange={handleChange} rows="3" />
+          </div>
+
+          <button type="submit">Submit Order</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+
